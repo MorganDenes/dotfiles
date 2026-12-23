@@ -1,27 +1,21 @@
 return {
   'nvim-treesitter/nvim-treesitter',
   lazy = false,
-  branch = 'master',
+  branch = 'main',
   build = ":TSUpdate",
   config = function(_, _)
-    ---@class parser_config
-    local parser_config = require('nvim-treesitter.parsers').get_parser_configs()
+
+    local parser_config = require('nvim-treesitter.parsers')
     parser_config.fsharp = {
       install_info = {
-        url = 'https://github.com/ionide/tree-sitter-fsharp',
-        branch = 'main',
-        files = { 'src/scanner.c', 'src/parser.c' },
-        location = "fsharp"
-      },
-      requires_generate_from_grammar = false,
-      filetype = 'fsharp',
+        path = '~/Github/tree-sitter-fsharp/queries',
+      }
     }
-    require("nvim-treesitter.configs").setup{
-      highlight = { enable = true },
-      -- indent = { enable = true },
-      ensure_installed  = {
+
+    local required_grammers ={
         'bash',
         'c_sharp',
+        'cpp',
         'clojure',
         'dockerfile',
         'fish',
@@ -29,12 +23,16 @@ return {
         'make',
         'regex',
         'fsharp',
-      },
-      sync_install = false,
-      auto_install = false,
-      ignore_install = {},
-      modules = {}
+        'python',
     }
+
+    require('nvim-treesitter').install(required_grammers):wait(300000)
+
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = required_grammers,
+      callback = function() vim.treesitter.start() end,
+    })
+
   end
 }
 
